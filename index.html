@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Калькулятор</title>
+
+    <style>
+        /* ===== 1. АНИМИРОВАННЫЙ ФОН ===== */
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+
+            /* многослойный градиент, который “течёт” */
+            background: linear-gradient(135deg,
+                #74ebd5,
+                #ACB6E5,
+                #ff9a9e,
+                #fad0c4
+            );
+            background-size: 400% 400%;
+            animation: gradientAnimation 5s ease infinite;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        @keyframes gradientAnimation {
+            0%   { background-position: 0% 50%; }
+            50%  { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ===== 2. СТЕКЛЯННЫЙ КАЛЬКУЛЯТОР (GLASSMORPHISM) ===== */
+        .calculator {
+            position: relative; /* нужно для кнопки переключения темы */
+
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            padding: 24px 24px 28px;
+            width: 280px;
+            box-sizing: border-box;
+            text-align: center;
+
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 16px 35px rgba(0, 0, 0, 0.35);
+
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+
+            color: #ffffff;
+
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .calculator:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        .calculator h1 {
+            margin: 4px 0 18px;
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+
+        /* ===== 3. ЭКРАН КАЛЬКУЛЯТОРА ===== */
+        #display {
+            width: 100%;
+            height: 48px;
+            font-size: 24px;
+            text-align: right;
+            padding: 6px 12px;
+            box-sizing: border-box;
+
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+
+            margin-bottom: 18px;
+            outline: none;
+        }
+
+        #display:focus {
+            border-color: #ffffff;
+        }
+
+        /* ===== 4. СЕТКА КНОПОК ===== */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        /* Общий стиль кнопок */
+        .buttons button {
+            height: 44px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+
+            background: rgba(255, 255, 255, 0.15);
+            color: #ffffff;
+            cursor: pointer;
+
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+
+        .buttons button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.4);
+        }
+
+        .buttons button:active {
+            transform: scale(0.95);
+            box-shadow: none;
+        }
+
+        /* Цвета для разных типов кнопок */
+        .buttons .clear {
+            background: rgba(255, 99, 132, 0.5);
+        }
+
+        .buttons .clear:hover {
+            background: rgba(255, 99, 132, 0.7);
+        }
+
+        .buttons .operator {
+            background: rgba(255, 206, 86, 0.45);
+        }
+
+        .buttons .operator:hover {
+            background: rgba(255, 206, 86, 0.65);
+        }
+
+        .buttons .equal {
+            background: rgba(75, 192, 192, 0.6);
+        }
+
+        .buttons .equal:hover {
+            background: rgba(75, 192, 192, 0.8);
+        }
+
+        /* ===== 5. КНОПКА ПЕРЕКЛЮЧЕНИЯ ТЕМЫ ===== */
+        .theme-toggle {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.2);
+            color: #ffffff;
+            cursor: pointer;
+            outline: none;
+
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(0, 0, 0, 0.35);
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== 6. ВСПЫШКА ЭКРАНА ПРИ "=", ШЕЙК ПРИ "C" ===== */
+        @keyframes flash {
+            0%   { box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+            50%  { box-shadow: 0 0 18px rgba(255, 255, 255, 1); }
+            100% { box-shadow: 0 0 0 rgba(255, 255, 255, 0); }
+        }
+
+        #display.flash {
+            animation: flash 0.35s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-3px); }
+            40%, 80% { transform: translateX(3px); }
+        }
+
+        .calculator.shake {
+            animation: shake 0.3s;
+        }
+
+        /* ===== 7. ТЁМНАЯ ТЕМА (переключается классом body.dark) ===== */
+        body.dark {
+            background: radial-gradient(circle at top, #020617, #020617 40%, #111827 100%);
+        }
+
+        body.dark .calculator {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(148, 163, 184, 0.7);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+        }
+
+        body.dark #display {
+            background: rgba(15, 23, 42, 0.9);
+            border-color: rgba(148, 163, 184, 0.9);
+        }
+
+        body.dark .buttons button {
+            background: rgba(30, 64, 175, 0.45);
+            border-color: rgba(148, 163, 184, 0.7);
+        }
+
+        body.dark .buttons button:hover {
+            background: rgba(59, 130, 246, 0.6);
+        }
+
+        body.dark .buttons .clear {
+            background: rgba(239, 68, 68, 0.7);
+        }
+
+        body.dark .buttons .operator {
+            background: rgba(245, 158, 11, 0.7);
+        }
+
+        body.dark .buttons .equal {
+            background: rgba(16, 185, 129, 0.85);
+        }
+
+        body.dark .theme-toggle {
+            background: rgba(248, 250, 252, 0.08);
+            border-color: rgba(148, 163, 184, 0.8);
+        }
+/* Неоновое пульсирующее свечение для калькулятора */
+@keyframes neonPulse {
+    0%, 100% {
+        box-shadow:
+            0 0 12px rgba(59, 130, 246, 0.8),
+            0 0 30px rgba(59, 130, 246, 0.4);
+    }
+    50% {
+        box-shadow:
+            0 0 18px rgba(244, 114, 182, 0.95),
+            0 0 40px rgba(244, 114, 182, 0.6);
+    }
+}
+
+.calculator.neon {
+    animation: neonPulse 3s ease-in-out infinite;
+}
+/* История вычислений */
+.history {
+    margin-top: 16px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255, 255, 255, 0.4);
+    text-align: left;
+    font-size: 12px;
+}
+
+.history-title {
+    font-weight: bold;
+    margin-bottom: 6px;
+    opacity: 0.85;
+}
+
+#historyList {
+    list-style: none;   /* убираем маркеры */
+    margin: 0;
+    padding: 0;
+    max-height: 120px;  /* на всякий случай ограничим высоту */
+    overflow-y: auto;   /* скролл, если будет много строк */
+}
+
+#historyList li {
+    opacity: 0.9;
+    margin-bottom: 3px;
+    white-space: nowrap;
+}
+    </style>
+</head>
+<body>
+
+    <div class="calculator neon">
+        <!-- Переключатель светлая/тёмная тема -->
+        <button id="themeToggle" class="theme-toggle">Тёмная тема</button>
+
+        <h1>Калькулятор</h1>
+
+        <input type="text" id="display" readonly>
+
+        <div class="buttons">
+      <button class="clear"    onclick="clearDisplay()" title="Очистить всё">C</button>
+	    <button class="operator" onclick="append('/')" title="Деление">/</button>
+            <button class="operator" onclick="append('*')" title="Умножение">*</button>
+            <button class="operator" onclick="append('-')" title="Вычитание">-</button>
+
+            <button onclick="append('7')">7</button>
+            <button onclick="append('8')">8</button>
+            <button onclick="append('9')">9</button>
+            <button class="operator" onclick="append('+')" title="Сложение">+</button>
+
+            <button onclick="append('4')">4</button>
+            <button onclick="append('5')">5</button>
+            <button onclick="append('6')">6</button>
+  <button class="equal"    onclick="calculate()" title="Посчитать результат">=</button>
+
+            <button onclick="append('1')">1</button>
+            <button onclick="append('2')">2</button>
+            <button onclick="append('3')">3</button>
+            <button onclick="append('0')">0</button>
+
+            <button onclick="append('.')">.</button>
+<div class="history">
+    <div class="history-title">История</div>
+    <ul id="historyList"></ul>
+</div>
+
+    <script>
+        const display      = document.getElementById('display');
+        const calculator   = document.querySelector('.calculator');
+        const themeToggle  = document.getElementById('themeToggle');
+	const historyList  = document.getElementById('historyList');
+	const history      = []; // массив строк "выражение = результат"
+
+        /* Добавление символа на экран */
+        function append(char) {
+            display.value += char;
+        }
+
+        /* Очистка экрана + тряска калькулятора */
+        function clearDisplay() {
+            display.value = '';
+            shakeCalculator();
+        }
+
+        /* Вычисление выражения + вспышка экрана + добавление в историю */
+function calculate() {
+    try {
+        const expression = display.value;
+        if (!expression) return;
+
+        const result = eval(expression);
+
+        // Добавляем пример в историю
+        addToHistory(expression, result);
+
+        display.value = result;
+        flashDisplay();
+    } catch (e) {
+        display.value = 'Ошибка';
+        flashDisplay();
+    }
+}
+        /* Вспышка экрана */
+        function flashDisplay() {
+            display.classList.remove('flash');  // сброс, если анимация уже была
+            void display.offsetWidth;           // принудительный reflow для перезапуска
+            display.classList.add('flash');
+        }
+
+        /* Тряска карточки калькулятора */
+        function shakeCalculator() {
+            calculator.classList.remove('shake');
+            void calculator.offsetWidth;
+            calculator.classList.add('shake');
+        }
+/* Добавляем запись в историю и перерисовываем список */
+function addToHistory(expression, result) {
+    if (!expression) return;
+
+    const itemText = `${expression} = ${result}`;
+
+    // Добавляем в начало массива
+    history.unshift(itemText);
+
+    // Ограничим историю 5 записями
+    if (history.length > 5) {
+        history.pop();
+    }
+
+    renderHistory();
+}
+
+/* Перерисовываем список истории в HTML */
+function renderHistory() {
+    historyList.innerHTML = '';
+
+    history.forEach(text => {
+        const li = document.createElement('li');
+        li.textContent = text;
+        historyList.appendChild(li);
+    });
+}
+
+        /* Переключатель тем: добавляем/убираем класс body.dark */
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark');
+
+            if (document.body.classList.contains('dark')) {
+                themeToggle.textContent = 'Светлая тема';
+            } else {
+                themeToggle.textContent = 'Тёмная тема';
+            }
+        });
+    </script>
+
+</body>
+</html>
